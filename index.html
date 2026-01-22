@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>数字猜谜游戏</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 600px;
+			margin: 50px auto;
+			padding: 20px;
+			text-align: center;
+			background-color: #f0f0f0;
+		}
+		.game-container {
+			background-color: white;
+			padding: 30px;
+			border-radius: 10px;
+			box-shadow: 0 0 10px rgba(0,0,0,0.1);
+		}
+		h1 {
+			color: #333;
+		}
+		input {
+			padding: 10px;
+			font-size: 16px;
+			margin: 10px;
+			width: 150px;
+		}
+		button {
+			padding: 10px 20px;
+			font-size: 16px;
+			background-color: #4CAF50;
+			color: white;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			margin: 5px;
+		}
+		button:hover {
+			background-color: #45a049;
+		}
+		.message {
+			margin: 20px 0;
+			padding: 10px;
+			font-size: 18px;
+			font-weight: bold;
+		}
+		.hint {
+			color: #666;
+			font-style: italic;
+		}
+		.attempts {
+			margin-top: 20px;
+			font-size: 14px;
+		}
+	</style>
+</head>
+<body>
+	<div class="game-container">
+		<h1>🎯 数字猜谜游戏</h1>
+		<p>我已经想好了1-100之间的一个数字，猜猜看是多少？</p >
+		<p class="hint">你有10次机会猜中它！</p >
+		
+		<div>
+			<input type="number" id="guessInput" placeholder="输入1-100的数字" min="1" max="100">
+			<button onclick="makeGuess()">猜！</button>
+			<button onclick="resetGame()">重新开始</button>
+		</div>
+		
+		<div class="message" id="message"></div>
+		<div class="attempts" id="attempts">尝试次数: 0/10</div>
+		<div id="history"></div>
+	</div>
+
+	<script>
+		// 游戏变量
+		let secretNumber;
+		let attempts;
+		let maxAttempts = 10;
+		let gameOver = false;
+		
+		// 初始化游戏
+		function initGame() {
+			secretNumber = Math.floor(Math.random() * 100) + 1;
+			attempts = 0;
+			gameOver = false;
+			document.getElementById('message').innerHTML = '';
+			document.getElementById('message').style.color = '#333';
+			document.getElementById('attempts').innerHTML = '尝试次数: 0/10';
+			document.getElementById('history').innerHTML = '';
+			document.getElementById('guessInput').value = '';
+			console.log('秘密数字是:', secretNumber); // 测试用，正式游戏可以去掉
+		}
+		
+		// 进行猜测
+		function makeGuess() {
+			if (gameOver) {
+				showMessage('游戏已结束，请点击"重新开始"', 'red');
+				return;
+			}
+			
+			const input = document.getElementById('guessInput');
+			const guess = parseInt(input.value);
+			
+			// 验证输入
+			if (isNaN(guess) || guess < 1 || guess > 100) {
+				showMessage('请输入1-100之间的有效数字！', 'red');
+				return;
+			}
+			
+			attempts++;
+			
+			// 更新尝试次数显示
+			document.getElementById('attempts').innerHTML = 
+				`尝试次数: ${attempts}/${maxAttempts}`;
+			
+			// 记录历史猜测
+			const historyDiv = document.getElementById('history');
+			const historyItem = document.createElement('div');
+			
+			// 判断猜测结果
+			if (guess === secretNumber) {
+				showMessage(`🎉 恭喜！你猜对了！数字就是 ${secretNumber}！`, 'green');
+				showMessage(`你用了 ${attempts} 次猜中！`, 'green');
+				gameOver = true;
+				historyItem.innerHTML = `第${attempts}次: ${guess} ✅ (猜中了！)`;
+				historyItem.style.color = 'green';
+			} else if (guess < secretNumber) {
+				showMessage('🔺 太小了！再试试更大的数字。', 'blue');
+				historyItem.innerHTML = `第${attempts}次: ${guess} ↑ (太小了)`;
+				historyItem.style.color = 'blue';
+			} else {
+				showMessage('🔻 太大了！试试更小的数字。', 'orange');
+				historyItem.innerHTML = `第${attempts}次: ${guess} ↓ (太大了)`;
+				historyItem.style.color = 'orange';
+			}
+			
+			historyDiv.appendChild(historyItem);
+			
+			// 检查是否用完所有机会
+			if (attempts >= maxAttempts && guess !== secretNumber) {
+				showMessage(`游戏结束！正确的数字是 ${secretNumber}`, 'red');
+				gameOver = true;
+			}
+			
+			// 清空输入框
+			input.value = '';
+			input.focus();
+		}
+		
+		// 显示消息
+		function showMessage(text, color) {
+			const messageDiv = document.getElementById('message');
+			messageDiv.innerHTML = text;
+			messageDiv.style.color = color;
+		}
+		
+		// 重置游戏
+		function resetGame() {
+			initGame();
+			showMessage('新游戏已开始！猜猜数字是多少？', '#333');
+		}
+		
+		// 监听回车键
+		document.getElementById('guessInput').addEventListener('keypress', function(event) {
+			if (event.key === 'Enter') {
+				makeGuess();
+			}
+		});
+		
+		// 页面加载时初始化游戏
+		window.onload = function() {
+			initGame();
+			showMessage('游戏开始！输入你的第一个猜测吧！', '#333');
+		}
+	</script>
+</body>
+</html>
